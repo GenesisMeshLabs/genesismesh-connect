@@ -33,7 +33,7 @@ const record = {
   identifier,
   executable: exe,
   executable_sha256: null,
-  entry_point: "Native Connect welcome > AirShield monitoring > explicit Read",
+  entry_point: "Native Connect welcome > AirShield monitoring > synthetic practice, then explicit Read",
   browser_transport: "CDP attached to the app's own WebView2; native IPC unchanged",
   credential: "Generated disposable Windows CurrentUser DPAPI credential; no user credential read",
   scope: "Synthetic local AirShield HTTP responses; no real gateway, device or RF qualification",
@@ -166,6 +166,19 @@ $sealed = [Security.Cryptography.ProtectedData]::Protect($plain, $purpose, [Secu
   await expect(page.locator("#airshield-read")).toBeEnabled();
   assert.equal(record.requests.length, 0, "Opening the view must not read the gateway");
   record.checks.push("Actual native welcome entry opens the view without gateway requests");
+  await page.getByRole("button", { name: "Try synthetic practice", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Synthetic practice — no gateway used" })).toBeVisible();
+  for (const [id, label] of [["a", "Recent at the exercise snapshot"], ["b", "New snapshot, old telemetry"], ["c", "Telemetry age unknown"], ["d", "Source unavailable; no snapshot"], ["e", "Source unavailable; earlier snapshot retained"]]) {
+    await page.getByLabel("Choose an exercise case").selectOption(id);
+    await expect(page.locator("#airshield-practice-status")).toContainText(label);
+  }
+  assert.equal(record.requests.length, 0, "Synthetic practice must not read the gateway");
+  await page.screenshot({ path: path.join(output, "native-airshield-practice.png"), fullPage: true });
+  await page.getByRole("button", { name: "Leave practice", exact: true }).click();
+  await expect(page.locator("#airshield-read")).toBeEnabled();
+  await expect(page.locator("#airshield-results")).not.toBeVisible();
+  assert.equal(record.requests.length, 0, "Leaving practice must not read the gateway");
+  record.checks.push("All five synthetic cases run in the native app without gateway requests or local snapshot carry-over");
   await page.getByRole("button", { name: "Read local AirShield", exact: true }).click();
   await expect(page.locator("#airshield-readiness")).toHaveText("Monitoring ready at last read");
   await expect(page.locator("#airshield-incidents")).toContainText("Synthetic receiver interruption");

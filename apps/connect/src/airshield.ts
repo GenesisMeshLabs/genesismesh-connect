@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { el } from "./ui";
 import { airShieldDate, airShieldReadiness, airShieldSeverity, airShieldState, type AirShieldSnapshot } from "./airshield-state";
+import { setupAirShieldWorkshop } from "./airshield-workshop";
 
 interface Availability { available: boolean; reason: string | null }
 
@@ -8,6 +9,8 @@ interface Availability { available: boolean; reason: string | null }
 export function setupAirShield() {
   const dialog = el<HTMLDialogElement>("airshield-dialog");
   const read = el<HTMLButtonElement>("airshield-read");
+  const workshop = setupAirShieldWorkshop();
+  let practice = false;
   let generation = 0;
   let availability: Availability | null = null;
   let snapshot: AirShieldSnapshot | null = null;
@@ -25,12 +28,16 @@ export function setupAirShield() {
     snapshot = null;
     busy = false;
     stale = false;
+    practice = false;
   }
   function close() {
     invalidate();
     if (dialog.open) dialog.close();
   }
   function render() {
+    el("airshield-local").hidden = practice;
+    el("airshield-practice").hidden = !practice;
+    el("airshield-practice-enter").hidden = practice;
     read.disabled = busy || availability?.available !== true;
     read.textContent = busy ? "Reading…" : snapshot ? "Refresh local AirShield" : "Read local AirShield";
     read.setAttribute("aria-busy", String(busy));
@@ -83,7 +90,7 @@ export function setupAirShield() {
     }
   }
   async function refresh() {
-    if (!dialog.open || busy || availability?.available !== true) return;
+    if (!dialog.open || practice || busy || availability?.available !== true) return;
     const token = generation;
     busy = true;
     problem("");
@@ -103,6 +110,16 @@ export function setupAirShield() {
   for (const id of ["airshield-open", "airshield-welcome-open"]) el(id).addEventListener("click", () => void open());
   el("airshield-close").addEventListener("click", close);
   read.addEventListener("click", () => void refresh());
+  el("airshield-practice-enter").addEventListener("click", () => {
+    // Fence in-flight native reads; no response may cross the mode boundary.
+    invalidate(); practice = true; problem(""); workshop.reset(); render();
+    el("airshield-practice-title").focus();
+  });
+  el("airshield-practice-leave").addEventListener("click", () => {
+    // Recheck only platform availability. A local Read still needs a click.
+    const opened = open(), token = generation;
+    void opened.then(() => { if (current(token) && !practice) el("airshield-practice-enter").focus(); });
+  });
   dialog.addEventListener("cancel", invalidate);
   dialog.addEventListener("close", () => { if (!dialog.open) invalidate(); });
   window.addEventListener("popstate", close);

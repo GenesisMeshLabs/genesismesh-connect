@@ -65,6 +65,12 @@ async function open(page: Page, settings = false) {
   await expect(page.locator("#airshield-dialog")).toBeVisible();
 }
 
+async function practice(page: Page) {
+  await page.getByRole("button", { name: "Try synthetic practice", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Synthetic practice — no gateway used" })).toBeVisible();
+  await expect(page.locator("#airshield-local")).not.toBeVisible();
+}
+
 async function readOnlyCalls(page: Page) {
   const calls = await page.evaluate(() => (window as unknown as { airShieldFixture: Fixture }).airShieldFixture.calls.filter(call => call.command.startsWith("airshield_")));
   expect(calls.every(call => ["airshield_availability", "airshield_snapshot"].includes(call.command) && Object.keys(call.args).length === 0)).toBe(true);
@@ -152,4 +158,105 @@ test("disconnected and empty observations do not imply a safe radio environment"
   await expect(page.locator("#airshield-readiness")).toHaveText("Radio disconnected at last read");
   await expect(page.locator("#airshield-empty")).toContainText("does not establish");
   await expect(page.locator(".airshield-evidence-note")).toContainText("not verified Genesis Mesh evidence or proof of an attack");
+});
+
+test("ordinary browser welcome opens the complete practice without a native runtime or gateway", async ({ page }) => {
+  const requests: string[] = [];
+  page.on("request", request => requests.push(request.url()));
+  await page.goto("/");
+  await expect(page.locator("#welcome")).toBeVisible();
+  await open(page);
+  await expect(page.locator("#airshield-read")).toBeDisabled();
+  await practice(page);
+  for (const [id, text] of [["a", "Recent at the exercise snapshot"], ["b", "New snapshot, old telemetry"], ["c", "Telemetry age unknown"], ["d", "Source unavailable; no snapshot"], ["e", "Source unavailable; earlier snapshot retained"]]) {
+    await page.getByLabel("Choose an exercise case").selectOption(id!);
+    await expect(page.locator("#airshield-practice-status")).toContainText(text!);
+    await expect(page.locator("#airshield-practice-title")).toBeVisible();
+    await page.getByText("Compare your reasoning", { exact: true }).click();
+    await expect(page.locator("#airshield-practice-next")).not.toBeEmpty();
+  }
+  expect(requests.some(url => /^http:\/\/127\.0\.0\.1:8000(?:\/|$)/.test(url))).toBe(false);
+  expect(await page.evaluate(() => [...Object.keys(localStorage), ...Object.keys(sessionStorage)].filter(key => /airshield|workshop/i.test(key)))).toEqual([]);
+});
+
+test("Settings practice separates snapshot freshness, missing age and unavailable data without native reads", async ({ page }) => {
+  await start(page, true, false);
+  await open(page, true);
+  await practice(page);
+  await page.getByLabel("Choose an exercise case").selectOption("b");
+  await expect(page.locator("#airshield-practice-snapshot-age")).toHaveText("0 seconds before the exercise clock");
+  await expect(page.locator("#airshield-practice-telemetry-age")).toHaveText("600 seconds old when captured");
+  await page.getByLabel("Choose an exercise case").selectOption("c");
+  await expect(page.locator("#airshield-practice-telemetry-age")).toHaveText("Not reported — age unknown");
+  await page.getByLabel("Choose an exercise case").selectOption("d");
+  await expect(page.locator("#airshield-practice-snapshot-age")).toHaveText("No snapshot available");
+  await expect(page.locator("#airshield-incidents")).not.toBeVisible();
+  await page.getByLabel("Choose an exercise case").selectOption("e");
+  await expect(page.locator("#airshield-practice-telemetry-age")).toHaveText("12 seconds old when captured");
+  await expect(page.locator("#airshield-practice-snapshot-age")).toContainText("480 seconds");
+  expect((await readOnlyCalls(page)).map(call => call.command)).toEqual(["airshield_availability"]);
+});
+
+test("keyboard focus, notes, Escape and reopening are predictable and practice never persists", async ({ page }) => {
+  await start(page);
+  await open(page);
+  await page.getByRole("button", { name: "Try synthetic practice" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#airshield-practice-title")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByLabel("Choose an exercise case")).toBeFocused();
+  await page.keyboard.press("End");
+  await expect(page.locator("#airshield-practice-status")).toContainText("Case E");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#airshield-practice-notes")).toHaveAttribute("open", "");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Leave practice", exact: true })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: "Try synthetic practice" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#airshield-practice-status")).toContainText("Case A");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#airshield-dialog")).not.toBeVisible();
+  await expect(page.locator("#airshield-welcome-open")).toBeFocused();
+  await open(page);
+  await expect(page.locator("#airshield-practice")).not.toBeVisible();
+  expect((await readOnlyCalls(page)).filter(call => call.command === "airshield_snapshot")).toHaveLength(0);
+});
+
+for (const width of [320, 390]) test(`synthetic practice reflows at ${width}px and 200 percent CSS zoom`, async ({ page }, info) => {
+  await page.setViewportSize({ width, height: 844 });
+  await start(page);
+  await open(page);
+  await practice(page);
+  await page.getByLabel("Choose an exercise case").selectOption("e");
+  await page.evaluate(() => { document.documentElement.style.zoom = "2"; });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  expect(await page.locator("#airshield-dialog").evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
+  await page.getByRole("button", { name: "Leave practice", exact: true }).scrollIntoViewIfNeeded();
+  await expect(page.getByRole("button", { name: "Leave practice", exact: true })).toBeInViewport();
+  await page.evaluate(() => { document.documentElement.style.zoom = "1"; });
+  await page.locator("#airshield-dialog").evaluate(element => { element.scrollTop = 0; });
+  await page.screenshot({ path: info.outputPath(`synthetic-practice-${width}.png`), fullPage: true });
+});
+
+test("late native read cannot enter practice or restore a local snapshot after leaving practice", async ({ page }) => {
+  await start(page);
+  await open(page);
+  await page.evaluate(() => { (window as unknown as { airShieldFixture: Fixture }).airShieldFixture.hold = true; });
+  await page.locator("#airshield-read").click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { airShieldFixture: Fixture }).airShieldFixture.waiting)).toBe(true);
+  await practice(page);
+  await page.getByLabel("Choose an exercise case").selectOption("b");
+  await page.evaluate(() => { const fixture = (window as unknown as { airShieldFixture: Fixture }).airShieldFixture; fixture.hold = false; fixture.release?.(); });
+  await expect(page.locator("#airshield-practice-status")).toContainText("New snapshot, old telemetry");
+  await expect(page.locator("#airshield-results")).not.toBeVisible();
+  await page.getByRole("button", { name: "Leave practice", exact: true }).click();
+  await expect(page.locator("#airshield-results")).not.toBeVisible();
+  expect((await readOnlyCalls(page)).filter(call => call.command === "airshield_snapshot")).toHaveLength(1);
+  await page.locator("#airshield-read").click();
+  await expect(page.locator("#airshield-results")).toBeVisible();
+  await practice(page);
+  await expect(page.locator("#airshield-results")).not.toBeVisible();
+  await expect(page.locator("#airshield-practice-status")).toContainText("Case A");
 });

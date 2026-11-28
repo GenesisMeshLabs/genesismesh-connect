@@ -534,7 +534,29 @@
         </div>
         <dialog id="airshield-dialog" class="share-dialog host-admin-dialog airshield-dialog" aria-labelledby="airshield-title" aria-describedby="airshield-description">
           <div class="home-page-heading"><h2 id="airshield-title">AirShield monitoring</h2><button id="airshield-close" class="secondary" aria-label="Close AirShield monitoring" type="button">Close</button></div>
-          <p id="airshield-description">Read the AirShield gateway on this computer. Its observations stay here; this does not share them with your network.</p>
+          <p id="airshield-description">Read the AirShield gateway on this computer, or explore synthetic practice examples without a gateway. Local observations stay here; this does not share them with your network.</p>
+          <button id="airshield-practice-enter" class="secondary" type="button">Try synthetic practice</button>
+          <section id="airshield-practice" aria-labelledby="airshield-practice-title" hidden>
+            <h3 id="airshield-practice-title" tabindex="-1">Synthetic practice — no gateway used</h3>
+            <p>Original fictional examples, not live AirShield readings. Practice makes no gateway, credential or radio requests and saves no learner responses. A local read started before practice may still finish; its result is ignored here.</p>
+            <p><strong>Exercise clock:</strong> <span id="airshield-practice-clock"></span></p>
+            <p id="airshield-practice-rule">For this exercise only, telemetry at most 60 seconds old is recent. This is not an AirShield safety threshold or detection guarantee. The clock does not advance.</p>
+            <label for="airshield-case">Choose an exercise case</label>
+            <select id="airshield-case" aria-describedby="airshield-practice-rule"><option value="" disabled>Choose a case</option></select>
+            <p id="airshield-practice-status" role="status" aria-atomic="true"></p>
+            <p id="airshield-practice-detail"></p>
+            <dl class="airshield-health">
+              <dt>Example source</dt><dd id="airshield-practice-source"></dd>
+              <dt>Snapshot age</dt><dd id="airshield-practice-snapshot-age"></dd>
+              <dt>Telemetry age at capture</dt><dd id="airshield-practice-telemetry-age"></dd>
+            </dl>
+            <h4>Your task</h4>
+            <p>Explain which facts support this status, what remains unknown, and one safe next step. Suggest clearer wording or a read-only interaction. The labels guide you; this is not a blind recognition test.</p>
+            <details id="airshield-practice-notes"><summary>Compare your reasoning</summary><p id="airshield-practice-next"></p><p id="airshield-practice-reasoning"></p></details>
+            <p class="home-muted">These cases do not establish safety, radio silence, attack attribution or independently verified Genesis Mesh evidence.</p>
+            <button id="airshield-practice-leave" class="secondary" type="button">Leave practice</button>
+          </section>
+          <div id="airshield-local">
           <p id="airshield-availability" role="status"></p>
           <p id="airshield-consent" class="home-muted" hidden>Choosing Read uses the AirShield credential saved for your Windows account. Connect reads monitoring information only; it does not control the radio or change incidents.</p>
           <button id="airshield-read" type="button" disabled>Read local AirShield</button>
@@ -554,6 +576,7 @@
             <ul id="airshield-incidents" class="airshield-incidents"></ul>
           </section>
           <p class="home-muted airshield-evidence-note">These are AirShield observations, not verified Genesis Mesh evidence or proof of an attack. Radio coverage and detection accuracy are not established by these counts.</p>
+          </div>
         </dialog>
         <section id="pair-card" class="home-card pairing-card" hidden>
           <button id="hide-pair-card" class="text-button">
