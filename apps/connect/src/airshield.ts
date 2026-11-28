@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { el } from "./ui";
-import { airShieldDate, airShieldReadiness, airShieldSeverity, airShieldState, type AirShieldSnapshot } from "./airshield-state";
+import type { AirShieldSnapshot } from "./airshield-state";
+import { renderAirShieldSnapshot } from "./airshield-view";
 
 interface Availability { available: boolean; reason: string | null }
 
@@ -40,32 +41,7 @@ export function setupAirShield() {
         ? "Start AirShield on this Windows computer, then choose Read local AirShield."
         : availability.reason || "Local AirShield monitoring is unavailable on this device.";
     el("airshield-consent").hidden = availability?.available !== true;
-    el("airshield-results").hidden = snapshot === null;
-    if (!snapshot) return;
-    el("airshield-read-at").textContent = `${stale ? "Earlier snapshot — refresh failed. " : "Snapshot, not a live feed. "}Read ${airShieldDate(snapshot.observed_at)}.`;
-    el("airshield-readiness").textContent = airShieldReadiness(snapshot.health);
-    el("airshield-version").textContent = `AirShield ${snapshot.version}`;
-    el("airshield-known-nodes").textContent = String(snapshot.health.known_nodes);
-    el("airshield-queue-depth").textContent = String(snapshot.health.queue_depth);
-    el("airshield-telemetry-age").textContent = snapshot.health.telemetry_age_seconds === null
-      ? "Not reported"
-      : `${Math.round(snapshot.health.telemetry_age_seconds)} seconds at read`;
-    el("airshield-incident-count").textContent = `Showing ${snapshot.incidents.length} of ${snapshot.matched_count} recorded observations`;
-    el("airshield-empty").hidden = snapshot.incidents.length !== 0;
-    const list = el("airshield-incidents");
-    list.replaceChildren();
-    for (const incident of snapshot.incidents) {
-      const item = document.createElement("li");
-      const title = document.createElement("h4");
-      title.textContent = incident.title;
-      const status = document.createElement("p");
-      status.textContent = `${incident.protocol === "lora" ? "LoRa" : "Z-Wave"} · ${airShieldSeverity(incident.severity)} · ${airShieldState(incident.state)}`;
-      const seen = document.createElement("p");
-      seen.className = "home-muted";
-      seen.textContent = `Last observed: ${airShieldDate(incident.last_seen)}${incident.occurrences === null ? "" : ` · ${incident.occurrences} occurrences`}`;
-      item.append(title, status, seen);
-      list.append(item);
-    }
+    renderAirShieldSnapshot(snapshot, stale);
   }
   async function open() {
     invalidate();

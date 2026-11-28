@@ -20,6 +20,8 @@ can be submitted; it is never retried automatically.
 Windows Connect can also show [local AirShield monitoring](docs/airshield.md)
 from Settings or the welcome screen. This optional read-only view uses a
 separately installed AirShield; its observations are not Genesis Mesh trust evidence.
+The [synthetic telemetry workshop](docs/airshield-workshop.md) uses the same
+display code for a hardware-free UX exercise in reading uncertainty and recovery.
 
 The first [owner-control contract](docs/owner-control-contract.md) is implemented
 in the portable library. Explicit administrative enrollment and replay refusal

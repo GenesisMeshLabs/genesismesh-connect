@@ -1,0 +1,18 @@
+.telemetry-workshop main { width: min(100%, 880px); margin-inline: auto; padding: 32px 24px 64px; }
+.telemetry-workshop h1 { font-size: clamp(1.75rem, 5vw, 2.5rem); line-height: 1.2; }
+.telemetry-workshop p, .telemetry-workshop li { line-height: 1.6; }
+.telemetry-workshop p, .telemetry-workshop dd, .telemetry-workshop h4 { overflow-wrap: anywhere; }
+.sample-label { color: var(--accent); font-weight: 650; }
+.sample-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 24px; margin-block: 24px; }
+.sample-actions { display: flex; flex-wrap: wrap; align-items: end; gap: 16px; }
+.sample-actions label { display: block; margin-bottom: 6px; }
+.sample-actions select { min-height: 44px; border: 1px solid var(--muted); border-radius: 8px; background: var(--surface); color: inherit; padding: 8px 32px 8px 12px; }
+.telemetry-workshop .airshield-incidents { list-style: none; padding: 0; }
+.sample-skip { display: inline-block; margin: 12px 24px 0; padding: 8px; }
+#sample-status { min-height: 3.2em; margin-bottom: 0; }
+@media (max-width: 480px) {
+  .telemetry-workshop main { padding: 16px 12px 32px; }
+  .sample-panel { padding: 16px; }
+  .telemetry-workshop .airshield-health { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .telemetry-workshop .airshield-health dd { margin-bottom: 12px; }
+}

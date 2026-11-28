@@ -1,5 +1,9 @@
 # Local AirShield monitoring in Connect
 
+For a hardware-free UX exercise using this view's renderer, see the
+[synthetic telemetry workshop](airshield-workshop.md) and its
+[focused learning roadmap](airshield-learning-roadmap.md).
+
 On the Windows computer running AirShield, open **Connect → Settings → AirShield
 monitoring**. The same view is available from Connect's welcome screen, so a
 Genesis Mesh network is not required for this local read.

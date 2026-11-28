@@ -36,6 +36,8 @@ jobs:
         run: |
           google-chrome --version
           npm run test:browser
+      - name: Built AirShield view and synthetic workshop entry points
+        run: npx playwright test --config playwright.airshield-preview.config.ts --workers=1
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:

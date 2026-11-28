@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Vite injects development CSS as style elements. Native Connect's CSP is unchanged. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+    <title>Reading telemetry - Connect practice case</title>
+    <link rel="icon" type="image/png" href="/brand/favicon.png" />
+    <script type="module" src="/src/airshield-workshop.ts"></script>
+  </head>
+  <body class="telemetry-workshop">
+    <a class="sample-skip" href="#sample-controls">Skip to case controls</a>
+    <main>
+      <header>
+        <p class="sample-label">Connect UX practice</p>
+        <h1>What can this reading tell you?</h1>
+        <p>Practice interpreting AirShield monitoring in Connect. Explain what the display establishes, what remains unknown, and what you would do next.</p>
+      </header>
+      <section class="sample-panel" aria-labelledby="sample-controls" aria-describedby="sample-source">
+        <h2 id="sample-controls" tabindex="-1">Try a case</h2>
+        <p id="sample-source"><strong>Synthetic samples only. No gateway is connected.</strong> These controls read sample data, never a radio or saved credential.</p>
+        <p>Simulated clock: <time id="sample-clock"></time>. Time advances only as the case specifies, regardless of today's date.</p>
+        <div class="sample-actions">
+          <div><label for="sample-case">Case</label><select id="sample-case"><option value="a">Case A</option><option value="b">Case B</option><option value="c">Case C</option><option value="d">Case D</option></select></div>
+          <button id="sample-read" type="button">Read sample</button>
+          <button id="sample-reset" class="secondary" type="button">Reset case</button>
+        </div>
+        <p class="home-muted">Changing or resetting a case clears its earlier result. Retry outcomes are scripted for practice; a real service may remain unavailable.</p>
+        <p id="sample-status" role="status" aria-live="polite" aria-atomic="true"></p>
+      </section>
+      <section class="sample-panel" aria-labelledby="sample-results-title" aria-describedby="sample-result-source">
+        <h2 id="sample-results-title">Reading</h2>
+        <p id="sample-result-source" class="sample-label">Sample data - not a live monitoring feed</p>
+        <p id="sample-no-snapshot">No sample read yet.</p>
+        <section id="airshield-results" aria-labelledby="airshield-readiness" hidden>
+          <p id="airshield-read-at" class="home-muted"></p>
+          <h3 id="airshield-readiness"></h3>
+          <p id="airshield-version" class="home-muted"></p>
+          <dl class="airshield-health">
+            <dt>Known nodes</dt><dd id="airshield-known-nodes"></dd>
+            <dt>Queued events</dt><dd id="airshield-queue-depth"></dd>
+            <dt>Local telemetry age</dt><dd id="airshield-telemetry-age"></dd>
+          </dl>
+          <h3>Recorded observations</h3>
+          <p id="airshield-incident-count"></p>
+          <p id="airshield-empty" class="home-muted" hidden>No incidents were returned. This does not establish that the radio environment is clear or safe.</p>
+          <ul id="airshield-incidents" class="airshield-incidents"></ul>
+        </section>
+        <p class="home-muted airshield-evidence-note">Observations and readiness counts do not establish detection accuracy, safety, or attack attribution. These samples are not verified Genesis Mesh evidence.</p>
+      </section>
+      <section class="sample-panel" aria-labelledby="sample-task">
+        <h2 id="sample-task">Before the debrief</h2>
+        <ol><li>Quote a visible clue that supports your interpretation.</li><li>Separate the time of the read from the age of the telemetry.</li><li>Describe one thing you still cannot know and a reasonable next action.</li></ol>
+        <p>Use the repository's student brief for the full exercise. This page collects no answers or participant information.</p>
+      </section>
+    </main>
+  </body>
+</html>
