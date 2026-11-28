@@ -1,5 +1,22 @@
 # Local AirShield monitoring in Connect
 
+## Synthetic practice without a gateway
+
+Choose **Try synthetic practice** in the AirShield view from Welcome or Settings.
+It works in an ordinary browser and on unsupported local-monitoring platforms.
+Five original fictional examples distinguish snapshot age, telemetry age,
+missing information, unavailable data and retained history after a failed read.
+The exercise clock and recency convention are explicitly synthetic; they do not
+change the local adapter or establish a production freshness threshold.
+
+Practice invokes no native snapshot command and stores no learner responses.
+Leaving it clears displayed examples and requires a separate explicit local
+Read. An earlier in-flight local read may finish but cannot populate practice.
+See the [student brief](airshield-workshop.md), [roadmap](airshield-roadmap.md) and
+[separate validation evidence](evidence/airshield-workshop-2026-11-28.md).
+
+## Local monitoring
+
 On the Windows computer running AirShield, open **Connect → Settings → AirShield
 monitoring**. The same view is available from Connect's welcome screen, so a
 Genesis Mesh network is not required for this local read.
@@ -88,7 +105,9 @@ and a synthetic HTTP service. It refuses to occupy port 8000 when another servic
 already uses it. It does not open the user's AirShield credential or operate a
 radio. This is native integration evidence, not distribution or hardware acceptance.
 
-Verified on Windows on 28 November 2026: 11 focused Rust tests (including DPAPI),
+Baseline integration validation, before synthetic practice, at
+`5a3048db8a1f48eff5d171875ef79d20481dde91` on Windows on 28 November 2026:
+11 focused Rust tests (including DPAPI),
 83 frontend unit tests, eight browser cases, TypeScript checking, contract
 inventory checking, the native debug smoke build, and its four end-to-end checks
 passed. The native run used real Tauri IPC and DPAPI with synthetic API data;
@@ -96,3 +115,6 @@ opening the view made no HTTP requests, Read made the three expected authenticat
 GETs, and a refused refresh retained an explicitly stale snapshot. Its disposable
 profile and service were cleaned up. No live AirShield installation or radio was
 used for this validation.
+
+For the subsequent synthetic workshop slice and current test counts, see the
+[workshop validation record](evidence/airshield-workshop-2026-11-28.md).

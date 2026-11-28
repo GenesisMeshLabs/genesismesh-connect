@@ -258,6 +258,19 @@ jobs:
         env:
           CONNECT_OUT: ${{ github.workspace }}/temp/desktop-journey
         run: ./apps/connect/tests/desktop/run.ps1 target/debug/genesismesh-connect.exe target/debug/examples/second_device.exe
+      - name: Isolated native AirShield practice and read-only monitoring
+        working-directory: apps/connect
+        run: |
+          npx tauri build --debug --features webdriver --no-bundle --ci --config tests/desktop/airshield.conf.json -- --locked
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tests/desktop/airshield.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: AirShield-native-Windows-${{ github.sha }}
+          path: apps/connect/test-results/airshield-native/
+          if-no-files-found: ignore
+          retention-days: 7
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
