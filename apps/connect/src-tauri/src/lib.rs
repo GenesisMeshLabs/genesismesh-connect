@@ -5,6 +5,7 @@ use tokio::sync::Mutex;
 compile_error!("Android owner qualification is disabled outside debug builds");
 mod access;
 mod activity;
+mod airshield;
 #[cfg(all(target_os = "android", feature = "android-owner-qualification"))]
 mod android_owner;
 mod client_admin;
@@ -150,6 +151,8 @@ pub fn run() {
             stop_endpoint,
             send_probe,
             workflow::network_status,
+            airshield::airshield_availability,
+            airshield::airshield_snapshot,
             host_admin::host_admin_status,
             host_admin::host_admin_review,
             host_admin::host_admin_commit,

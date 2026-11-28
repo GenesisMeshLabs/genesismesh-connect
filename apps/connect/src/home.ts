@@ -2,6 +2,7 @@ import { setupServices } from "./services";
 import { setupActivity } from "./access-activity";
 import { setupHostAdministration } from "./host-admin";
 import { setupClientAdministration } from "./client-admin";
+import { setupAirShield } from "./airshield";
 import {setupClientRequests} from "./client-requests";
 import { visibleSpaces, sortedFiles, type LibraryFilter } from "./library-state";
 import { setupSharing } from "./sharing";
@@ -149,6 +150,7 @@ function show(next: string) {
 }
 const titles: Record<string, string> = { files: "Shared", devices: "Devices", activity: "Activity", settings: "Settings" };
 function selectView(next: string) {
+  if (next !== currentView) airShield.close();
   if(next!=="devices"){hostAdministration.close();clientAdministration.close();clientRequests.close();}
   // An unsaved connection choice is dropped when leaving Settings.
   if (next !== "settings") connectionChanged(false);
@@ -1423,6 +1425,7 @@ const services = setupServices(() => current, refresh, message);
 const hostAdministration=setupHostAdministration();
 const clientAdministration=setupClientAdministration();
 const clientRequests=setupClientRequests();
+const airShield = setupAirShield();
 const activity = setupActivity(()=>current,()=>currentView==="activity",refresh,message,services.access);
 const sharing = setupSharing(() => current, refresh, message, sendTo);
 

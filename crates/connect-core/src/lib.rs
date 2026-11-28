@@ -4,6 +4,8 @@
 extern crate self as connect_core;
 
 pub mod access_workflow;
+pub mod airshield;
+pub mod airshield_credential;
 pub mod authority;
 pub mod connectivity;
 pub mod device;

@@ -90,6 +90,9 @@
           <button id="choose-restore" class="text-button" hidden>
             Restore my network from a recovery file
           </button>
+          <button id="airshield-welcome-open" class="text-button" type="button">
+            AirShield monitoring on this computer
+          </button>
         </div>
         <section id="restore-screen" class="home-card setup-card" hidden>
           <button class="text-button" data-back>← Back</button>
@@ -501,6 +504,14 @@
               </div>
               <p id="owner-leave-note" class="group-note" hidden>This computer runs your network. Leaving here would affect your other devices; use Disconnect to pause it.</p>
             </section>
+            <section aria-labelledby="airshield-settings-label">
+              <h2 id="airshield-settings-label" class="section-label">Local monitoring</h2>
+              <div class="list-group">
+                <div class="list-row">
+                  <button id="airshield-open" class="row-main" type="button"><span class="row-text"><strong>AirShield monitoring</strong><span>Read this computer’s radio status and recorded observations</span></span></button>
+                </div>
+              </div>
+            </section>
             <details id="settings-advanced" class="list-group settings-advanced">
               <summary class="list-row"><span class="row-tile" data-icon="wrench"></span><span class="row-text"><strong>Advanced</strong><span>Connection help and technical details</span></span><span class="row-trailing" data-icon="chevron-right" data-size="20"></span></summary>
               <div class="group-body">
@@ -521,6 +532,29 @@
             </details>
           </div>
         </div>
+        <dialog id="airshield-dialog" class="share-dialog host-admin-dialog airshield-dialog" aria-labelledby="airshield-title" aria-describedby="airshield-description">
+          <div class="home-page-heading"><h2 id="airshield-title">AirShield monitoring</h2><button id="airshield-close" class="secondary" aria-label="Close AirShield monitoring" type="button">Close</button></div>
+          <p id="airshield-description">Read the AirShield gateway on this computer. Its observations stay here; this does not share them with your network.</p>
+          <p id="airshield-availability" role="status"></p>
+          <p id="airshield-consent" class="home-muted" hidden>Choosing Read uses the AirShield credential saved for your Windows account. Connect reads monitoring information only; it does not control the radio or change incidents.</p>
+          <button id="airshield-read" type="button" disabled>Read local AirShield</button>
+          <p id="airshield-problem" role="alert" hidden></p>
+          <section id="airshield-results" aria-labelledby="airshield-readiness" hidden>
+            <p id="airshield-read-at" role="status" class="home-muted"></p>
+            <h3 id="airshield-readiness"></h3>
+            <p id="airshield-version" class="home-muted"></p>
+            <dl class="airshield-health">
+              <dt>Known nodes</dt><dd id="airshield-known-nodes"></dd>
+              <dt>Queued events</dt><dd id="airshield-queue-depth"></dd>
+              <dt>Local telemetry age</dt><dd id="airshield-telemetry-age"></dd>
+            </dl>
+            <h3>Recorded observations</h3>
+            <p id="airshield-incident-count"></p>
+            <p id="airshield-empty" class="home-muted" hidden>No incidents were returned. This does not establish that the radio environment is clear or safe.</p>
+            <ul id="airshield-incidents" class="airshield-incidents"></ul>
+          </section>
+          <p class="home-muted airshield-evidence-note">These are AirShield observations, not verified Genesis Mesh evidence or proof of an attack. Radio coverage and detection accuracy are not established by these counts.</p>
+        </dialog>
         <section id="pair-card" class="home-card pairing-card" hidden>
           <button id="hide-pair-card" class="text-button">
             Close invitation

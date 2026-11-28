@@ -1,0 +1,6 @@
+{
+  "identifier": "org.genesismesh.connect.airshieldcheck",
+  "build": { "beforeBuildCommand": "npx tsc --noEmit && npx vite build" },
+  "bundle": { "externalBin": [] },
+  "plugins": { "deep-link": { "desktop": { "schemes": ["genesismesh-airshieldcheck"] } } }
+}

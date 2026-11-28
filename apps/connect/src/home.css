@@ -1592,3 +1592,12 @@
 
 /* Adding an agent is the less common choice, under the devices it joins. */
 #add-agent-button { margin-top: 12px; }
+
+.airshield-dialog { width: min(680px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); box-sizing: border-box; overflow: auto; }
+.airshield-dialog p, .airshield-dialog h4 { overflow-wrap: anywhere; }
+.airshield-health { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 16px; }
+.airshield-health dd { margin: 0; }
+.airshield-dialog .airshield-incidents { list-style: none; padding: 0; }
+.airshield-incidents li { border-top: 1px solid var(--line); padding-block: 14px; }
+.airshield-incidents h4, .airshield-incidents p { margin: 4px 0; }
+.airshield-evidence-note { border-top: 1px solid var(--line); padding-top: 16px; }
